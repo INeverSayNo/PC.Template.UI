@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Dependencies
+node_modules/
+**/node_modules/
+.pnpm-home/
+.pnpm-store/
+.corepack/
+
+# Build output
+dist/
+dist-*/
+**/dist/
+coverage/
+**/coverage/
+*.tsbuildinfo

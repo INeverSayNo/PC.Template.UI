@@ -1,0 +1,4 @@
+interface:
+  display_name: "DCZY PC 页面样式"
+  short_description: "按 PC 基线生成 Vue 页面样式，保留组件参数和业务配色"
+  default_prompt: "请用 $dczy-pc-style 为当前页面生成符合 PC 基线规范的样式。"

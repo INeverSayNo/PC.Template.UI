@@ -1,0 +1,408 @@
+<script setup lang="ts">
+  import { computed, nextTick, ref, watch } from 'vue'
+  import { ElScrollbar, type ScrollbarInstance } from 'element-plus'
+  import { useRouter } from 'vue-router'
+  import { appConfig } from '@/config/app'
+  import ContextMenu from '@/components/ContextMenu/index.vue'
+  import type { ContextMenuSchema } from '@/components/ContextMenu/types'
+  import { usePermissionStore } from '@/store/modules/permission'
+  import {
+    createTagView,
+    DASHBOARD_PATH,
+    getTagKey,
+    getTagTitle,
+    isSameTag,
+    useTagsViewStore,
+    type TagView
+  } from '@/store/modules/tagsView'
+  import { filterAffixTags } from './helper'
+
+  const prefixCls = 'v-tags-view'
+  const { currentRoute, push, replace } = useRouter()
+  const permissionStore = usePermissionStore()
+  const tagsViewStore = useTagsViewStore()
+
+  const tagsViewRef = ref<HTMLElement>()
+  const scrollbarRef = ref<ScrollbarInstance>()
+  const routers = computed(() => permissionStore.routers)
+  const visitedViews = computed(() => tagsViewStore.visitedViews)
+
+  const activeTag = computed(() =>
+    visitedViews.value.find((view) => isSameTag(view, currentRoute.value))
+  )
+
+  const defaultPath = computed(
+    () => permissionStore.addRouters.find((route) => !route.meta?.hidden)?.path ?? '/'
+  )
+
+  const isActive = (view: TagView) => isSameTag(view, currentRoute.value)
+
+  const moveActiveIntoView = async () => {
+    await nextTick()
+    tagsViewRef.value
+      ?.querySelector<HTMLElement>(`.${prefixCls}__item.is-active`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+  }
+
+  const scrollTags = (left: number) => {
+    scrollbarRef.value?.wrapRef?.scrollBy({ left, behavior: 'smooth' })
+  }
+
+  const navigateTo = (view?: TagView) => push(view?.fullPath || defaultPath.value)
+
+  const closeTag = async (view: TagView) => {
+    if (view.affix) return
+
+    const index = visitedViews.value.findIndex((item) => isSameTag(item, view))
+
+    const wasActive = isActive(view)
+    tagsViewStore.removeView(view)
+    if (!wasActive) return
+
+    await navigateTo(visitedViews.value[index] ?? visitedViews.value[index - 1])
+  }
+
+  const closeAllTags = async () => {
+    tagsViewStore.removeAllViews()
+    await navigateTo(visitedViews.value.at(-1))
+  }
+
+  const keepCurrentRouteVisible = async (fallback: TagView) => {
+    if (!visitedViews.value.some((view) => isActive(view))) {
+      await navigateTo(fallback)
+    }
+  }
+
+  const closeOtherTags = async (view: TagView) => {
+    tagsViewStore.removeOtherViews(view)
+    await keepCurrentRouteVisible(view)
+  }
+
+  const closeLeftTags = async (view: TagView) => {
+    tagsViewStore.removeLeftViews(view)
+    await keepCurrentRouteVisible(view)
+  }
+
+  const closeRightTags = async (view: TagView) => {
+    tagsViewStore.removeRightViews(view)
+    await keepCurrentRouteVisible(view)
+  }
+
+  const refreshTag = async (view?: TagView) => {
+    if (!view) return
+
+    if (view.path === DASHBOARD_PATH) {
+      tagsViewStore.refreshDashboard()
+      if (!isActive(view)) await navigateTo(view)
+      return
+    }
+
+    tagsViewStore.removeCachedView(view)
+    await nextTick()
+    await replace({ path: `/redirect${view.path}`, query: view.query, hash: view.hash })
+  }
+
+  const hasClosableView = (views: TagView[]) => views.some((view) => !view.affix)
+
+  const createContextMenu = (view: TagView): ContextMenuSchema[] => {
+    const index = visitedViews.value.findIndex((item) => isSameTag(item, view))
+    const otherViews = visitedViews.value.filter((item) => !isSameTag(item, view))
+
+    return [
+      {
+        icon: 'sync',
+        label: '重新加载',
+        disabled: !view.name,
+        command: () => refreshTag(view)
+      },
+      {
+        icon: 'close',
+        label: '关闭标签页',
+        disabled: view.affix,
+        command: () => closeTag(view)
+      },
+      {
+        divided: true,
+        icon: 'page-last',
+        label: '关闭左侧标签页',
+        disabled: index <= 0 || !hasClosableView(visitedViews.value.slice(0, index)),
+        command: () => closeLeftTags(view)
+      },
+      {
+        icon: 'page-first',
+        label: '关闭右侧标签页',
+        disabled: index < 0 || !hasClosableView(visitedViews.value.slice(index + 1)),
+        command: () => closeRightTags(view)
+      },
+      {
+        divided: true,
+        icon: 'tag-outline',
+        label: '关闭其它标签页',
+        disabled: !hasClosableView(otherViews),
+        command: () => closeOtherTags(view)
+      },
+      {
+        icon: 'minus',
+        label: '关闭全部标签页',
+        disabled: !hasClosableView(visitedViews.value),
+        command: closeAllTags
+      }
+    ]
+  }
+
+  watch(
+    routers,
+    (routes) => {
+      filterAffixTags(routes).forEach((view) => tagsViewStore.addView(view))
+    },
+    { immediate: true }
+  )
+
+  watch(
+    () => currentRoute.value.fullPath,
+    async () => {
+      const view = createTagView(currentRoute.value)
+      if (view) {
+        const fullPathChanged = tagsViewStore.addView(view)
+        if (fullPathChanged) {
+          tagsViewStore.removeCachedView(view)
+          await nextTick()
+          tagsViewStore.syncCachedViews()
+        }
+      }
+      await moveActiveIntoView()
+    },
+    { immediate: true, flush: 'post' }
+  )
+</script>
+
+<template>
+  <div ref="tagsViewRef" :id="prefixCls" :class="prefixCls">
+    <button
+      :class="[`${prefixCls}__tool`, `${prefixCls}__tool--first`]"
+      type="button"
+      title="向左滚动标签页"
+      aria-label="向左滚动标签页"
+      @click="scrollTags(-200)"
+    >
+      <DAliIcon icon-name="chevron-double-left" />
+    </button>
+
+    <div :class="`${prefixCls}__viewport`">
+      <ElScrollbar ref="scrollbarRef" :class="`${prefixCls}__scrollbar`">
+        <div :class="`${prefixCls}__list`">
+          <ContextMenu
+            v-for="item in visitedViews"
+            :key="getTagKey(item)"
+            :schema="createContextMenu(item)"
+            :class="[
+              `${prefixCls}__item`,
+              { [`${prefixCls}__item--affix`]: item.affix, 'is-active': isActive(item) }
+            ]"
+          >
+            <div :class="`${prefixCls}__item-body`">
+              <RouterLink :to="item.fullPath" :class="`${prefixCls}__link`">
+                <DAliIcon
+                  v-if="appConfig.ui.tagsViewIcon && item.icon"
+                  :icon-name="item.icon"
+                  :size="13"
+                />
+                <span>{{ getTagTitle(item) || '' }}</span>
+              </RouterLink>
+              <button
+                v-if="!item.affix"
+                :class="`${prefixCls}__close`"
+                type="button"
+                :aria-label="`关闭标签页：${getTagTitle(item) || ''}`"
+                @click.stop="closeTag(item)"
+              >
+                <DAliIcon icon-name="close" :size="13" />
+              </button>
+            </div>
+          </ContextMenu>
+        </div>
+      </ElScrollbar>
+    </div>
+
+    <button
+      :class="`${prefixCls}__tool`"
+      type="button"
+      title="向右滚动标签页"
+      aria-label="向右滚动标签页"
+      @click="scrollTags(200)"
+    >
+      <DAliIcon icon-name="chevron-double-right" />
+    </button>
+    <button
+      :class="`${prefixCls}__tool`"
+      type="button"
+      title="重新加载"
+      aria-label="重新加载"
+      :disabled="!activeTag"
+      @click="refreshTag(activeTag)"
+    >
+      <DAliIcon icon-name="reload" />
+    </button>
+    <ContextMenu trigger="click" :schema="activeTag ? createContextMenu(activeTag) : []">
+      <button
+        :class="`${prefixCls}__tool`"
+        type="button"
+        title="更多标签页操作"
+        aria-label="更多标签页操作"
+        :disabled="!activeTag"
+      >
+        <DAliIcon icon-name="dots-horizontal" />
+      </button>
+    </ContextMenu>
+  </div>
+</template>
+
+<style lang="less" scoped>
+  @prefix-cls: v-tags-view;
+
+  .@{prefix-cls} {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: var(--tags-view-height);
+    background: var(--top-header-bg-color);
+
+    :deep(.el-scrollbar__view) {
+      height: 100%;
+    }
+
+    &__viewport {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    &__scrollbar,
+    &__list {
+      height: 100%;
+    }
+
+    &__list {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      box-sizing: border-box;
+    }
+
+    &__tool {
+      display: grid;
+      flex: none;
+      width: var(--tags-view-height);
+      height: var(--tags-view-height);
+      padding: 0;
+      color: var(--el-text-color-placeholder);
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--layout-border-color);
+      transition:
+        color 160ms ease,
+        background-color 160ms ease;
+      place-items: center;
+
+      &:hover:not(:disabled),
+      &:focus-visible {
+        color: var(--el-color-primary);
+        background: var(--top-header-hover-color);
+        outline: none;
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+
+      &--first {
+        border-right: 1px solid var(--layout-border-color);
+        border-left: 0;
+      }
+    }
+
+    &__item {
+      flex: none;
+      height: 100%;
+      overflow: hidden;
+      color: var(--el-text-color-regular);
+      cursor: pointer;
+      background: var(--top-header-bg-color);
+      border: 1px solid var(--layout-border-color);
+      border-radius: var(--dczy-radius-pill);
+      transition:
+        color 160ms ease,
+        background-color 160ms ease,
+        border-color 160ms ease;
+
+      &:hover,
+      &:focus-within {
+        color: var(--el-color-primary);
+      }
+
+      &.is-active {
+        font-weight: 600;
+        color: var(--el-color-primary);
+        background: var(--el-color-primary-light-9);
+        border-color: var(--el-color-primary-light-7);
+      }
+    }
+
+    &__item-body,
+    &__link {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    &__link {
+      gap: var(--dczy-space-2);
+      padding: 0 12px;
+      font-size: var(--dczy-fs-caption);
+      color: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+
+      &:focus-visible {
+        outline: 2px solid var(--el-color-primary-light-7);
+        outline-offset: -2px;
+      }
+    }
+
+    &__item:not(&__item--affix) &__link {
+      padding-right: 4px;
+    }
+
+    &__close {
+      display: grid;
+      width: 24px;
+      height: 100%;
+      padding: 0;
+      color: inherit;
+      pointer-events: none;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      opacity: 0;
+      transition:
+        color 160ms ease,
+        opacity 160ms ease;
+      place-items: center;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--el-color-danger);
+        outline: none;
+      }
+    }
+
+    &__item:hover &__close,
+    &__item.is-active &__close,
+    &__close:focus-visible {
+      pointer-events: auto;
+      opacity: 1;
+    }
+  }
+</style>

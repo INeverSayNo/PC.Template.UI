@@ -1,0 +1,34 @@
+import type { RouteRecordRaw } from 'vue-router'
+import { defineComponent } from 'vue'
+
+interface RouteMetaCustom extends Record<string | number | symbol, unknown> {
+  hidden?: boolean
+  alwaysShow?: boolean
+  title?: string
+  icon?: string
+  noCache?: boolean
+  breadcrumb?: boolean
+  affix?: boolean
+  activeMenu?: string
+  noTagsView?: boolean
+  followAuth?: string
+  followRoute?: string
+  showMainRoute?: boolean
+  features?: string[]
+}
+
+declare module 'vue-router' {
+  interface RouteMeta extends RouteMetaCustom {}
+}
+
+type Component<T = any> =
+  ReturnType<typeof defineComponent> | (() => Promise<typeof import('*.vue')>) | (() => Promise<T>)
+
+declare global {
+  declare interface AppRouteRecordRaw extends Omit<RouteRecordRaw, 'meta' | 'children'> {
+    name?: RouteRecordRaw['name']
+    meta: RouteMetaCustom
+    component?: Component
+    children?: AppRouteRecordRaw[]
+  }
+}

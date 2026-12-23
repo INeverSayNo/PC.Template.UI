@@ -1,0 +1,69 @@
+@import './adapters/element-plus.less';
+@import './adapters/tie-pc.less';
+@import './override.less';
+
+*,
+::after,
+::before {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.theme-danger {
+  color: var(--theme-danger);
+}
+
+.bar-btn {
+  color: var(--theme-color);
+  font-size: var(--dczy-fs-body);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 var(--dczy-space-3);
+}
+
+.dashboard-info-window-last-p {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 0.6rem;
+}
+
+.dashboard-send-there-wrap {
+  margin: 0 0.4rem;
+}
+
+.dashboard-send-there-label {
+  color: var(--dczy-color-primary);
+  cursor: pointer;
+}
+
+.dashboard-arrive-there-label {
+  color: var(--dczy-warning);
+  cursor: pointer;
+}
+
+.dashboard-operate-btn-text-wrap {
+  display: inline-flex;
+  align-items: center;
+
+  & > :first-child {
+    margin-right: 4px;
+  }
+
+  &:not(:last-child) {
+    margin-right: 0.6rem;
+  }
+}
+
+.thin-line-scroll {
+  &::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: var(--dczy-radius-pill);
+    background-color: var(--dczy-b-200);
+  }
+}

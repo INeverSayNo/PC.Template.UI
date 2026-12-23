@@ -1,0 +1,22 @@
+// 仅对主动使用 dczy-list 的 DLayout 查询按钮应用规范配色。
+.dczy-list.d-layout .d-layout__query-actions {
+  > .el-button--primary {
+    --el-button-hover-bg-color: var(--dczy-color-primary-hover);
+    --el-button-hover-border-color: var(--dczy-color-primary-hover);
+    --el-button-active-bg-color: var(--dczy-color-primary-active);
+    --el-button-active-border-color: var(--dczy-color-primary-active);
+  }
+
+  // 1.1.6 的查询区将重置渲染为 warning，保持次级操作外观。
+  > .el-button--warning:last-child {
+    --el-button-bg-color: var(--dczy-color-surface);
+    --el-button-text-color: var(--dczy-text-primary);
+    --el-button-border-color: var(--dczy-color-border);
+    --el-button-hover-bg-color: var(--dczy-n50);
+    --el-button-hover-border-color: var(--dczy-n400);
+    --el-button-hover-text-color: var(--dczy-text-primary);
+    --el-button-active-bg-color: var(--dczy-n100);
+    --el-button-active-border-color: var(--dczy-n400);
+    --el-button-active-text-color: var(--dczy-text-primary);
+  }
+}

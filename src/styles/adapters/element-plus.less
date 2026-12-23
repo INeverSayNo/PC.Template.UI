@@ -1,0 +1,144 @@
+/* 全局只对齐色板和字体。尺寸、布局与组件变体由 Element Plus 和调用方控制。 */
+html:root {
+  --el-color-primary: var(--dczy-color-primary);
+  --el-color-warning-rgb: 232, 149, 26;
+  --el-color-success-rgb: 18, 166, 106;
+  --el-color-error-rgb: 229, 72, 77;
+  --el-color-danger-rgb: 229, 72, 77;
+  --el-color-info-rgb: 46, 124, 228;
+  --el-color-primary-rgb: var(--dczy-primary-rgb);
+  --el-color-primary-light-3: var(--dczy-b-400);
+  --el-color-primary-light-5: var(--dczy-b-300);
+  --el-color-primary-light-7: var(--dczy-b-200);
+  --el-color-primary-light-8: var(--dczy-b-100);
+  --el-color-primary-light-9: var(--dczy-b-50);
+  --el-color-primary-dark-2: var(--dczy-color-primary-active);
+  --el-bg-color-page: var(--dczy-color-canvas);
+  --el-border-color: var(--dczy-color-border);
+  --el-border-color-lighter: var(--dczy-color-divider);
+  --el-text-color-primary: var(--dczy-text-primary);
+  --el-text-color-regular: var(--dczy-text-primary);
+  --el-text-color-secondary: var(--dczy-text-secondary);
+  --el-text-color-placeholder: var(--dczy-text-tertiary);
+  --el-text-color-disabled: var(--dczy-color-disabled);
+  --el-disabled-text-color: var(--dczy-color-disabled);
+  --el-disabled-bg-color: var(--dczy-color-disabled-bg);
+  --el-disabled-border-color: var(--dczy-n200);
+  --el-font-family: var(--dczy-font-sans);
+}
+
+.status(@name, @token) {
+  html:root {
+    --el-color-@{name}: var(--dczy-@{token});
+    --el-color-@{name}-dark-2: var(--dczy-@{token}-text);
+    --el-color-@{name}-light-9: var(--dczy-@{token}-bg);
+    each(3 5 7 8, {
+      @ratio: percentage((@value / 10));
+      --el-color-@{name}-light-@{value}: color-mix(in srgb, var(--dczy-@{token}), var(--dczy-n0) @{ratio});
+    });
+  }
+
+  .dczy-tag.el-tag--@{name}:not(.el-tag--dark, .el-tag--plain) {
+    --el-tag-text-color: var(--dczy-@{token}-text);
+    --el-tag-bg-color: var(--dczy-@{token}-bg);
+    --el-tag-border-color: transparent;
+  }
+
+  .dczy-alert.el-alert--@{name}.is-light {
+    color: var(~"--dczy-@{token}-text");
+    background: var(~"--dczy-@{token}-bg");
+    border-left: 3px solid var(~"--dczy-@{token}");
+  }
+}
+
+.status(success, success);
+.status(warning, warning);
+.status(danger, error);
+.status(error, error);
+.status(info, info);
+
+// 只在显式使用 dczy-* 类的组件上启用规范外观。
+.dczy-button.el-button:not(.is-link, .is-text, .is-circle, .is-round) {
+  height: var(--dczy-control-height);
+  padding: 0 14px;
+  font-size: var(--dczy-fs-body);
+  border-radius: var(--dczy-control-radius);
+
+  &.el-button--large {
+    height: 40px;
+    padding: 0 18px;
+    font-size: var(--dczy-fs-button-lg);
+  }
+
+  &.el-button--small {
+    height: 26px;
+    padding: 0 10px;
+    font-size: var(--dczy-fs-caption);
+  }
+
+  &.is-disabled {
+    --el-button-disabled-bg-color: var(--dczy-color-disabled-bg);
+    --el-button-disabled-border-color: transparent;
+    --el-button-disabled-text-color: var(--dczy-color-disabled);
+  }
+}
+
+.dczy-button.el-button--primary:not(.is-plain, .is-text, .is-link) {
+  --el-button-hover-bg-color: var(--dczy-color-primary-hover);
+  --el-button-hover-border-color: var(--dczy-color-primary-hover);
+  --el-button-active-bg-color: var(--dczy-color-primary-active);
+  --el-button-active-border-color: var(--dczy-color-primary-active);
+}
+
+.dczy-field > :is(.el-input__wrapper.is-focus, .el-select__wrapper.is-focused, .el-textarea__inner:focus) {
+  box-shadow: inset 0 0 0 1px var(--dczy-color-primary), 0 0 0 3px var(--dczy-color-focus-ring);
+}
+
+.el-form-item.is-error .el-form-item__content .dczy-field > :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner) {
+  box-shadow: inset 0 0 0 1px var(--dczy-error), 0 0 0 3px var(--dczy-error-bg);
+}
+
+.el-tag.dczy-tag:not(.el-tag--large, .el-tag--small) {
+  height: 22px;
+  padding: 0 var(--dczy-space-4);
+  font-size: var(--dczy-fs-label);
+  border-radius: var(--dczy-radius-pill);
+}
+
+.el-card.dczy-card {
+  --el-card-padding: var(--dczy-space-7);
+  --el-card-border-radius: var(--dczy-radius-lg);
+}
+
+.el-table.dczy-table {
+  --el-table-header-bg-color: var(--dczy-n50);
+  --el-table-header-text-color: var(--dczy-n600);
+  --el-table-row-hover-bg-color: var(--dczy-n50);
+  --el-table-border-color: var(--dczy-color-divider);
+  --el-table-current-row-bg-color: var(--dczy-color-selected);
+
+  border-radius: var(--dczy-radius-lg);
+
+  // 展开行里可能还嵌有独立表格。
+  th.el-table__cell:not(:where(.dczy-table .el-table *)) {
+    height: 40px;
+    padding: 0;
+    font-size: var(--dczy-fs-label);
+    font-weight: 500;
+  }
+
+  td.el-table__cell:not(:where(.dczy-table .el-table *)) {
+    height: var(--dczy-row-height);
+    padding: 0;
+  }
+}
+
+// 仅负责浮层外观。width、fullscreen 和响应式行为始终由组件决定。
+.el-dialog.dczy-dialog:not(.is-fullscreen) {
+  --el-dialog-border-radius: var(--dczy-radius-xl);
+  --el-dialog-box-shadow: var(--dczy-elev-3);
+}
+
+.dczy-mask.el-overlay {
+  background-color: var(--dczy-overlay);
+}

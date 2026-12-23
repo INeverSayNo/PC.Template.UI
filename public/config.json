@@ -1,0 +1,39 @@
+{
+  "applicationId": "8A901230-C89A-4237-9C4F-D4C66F1BA5A4",
+  "gateway_url": {
+    "dev": "http://test.cddc56.com:40100",
+    "pro": "https://gateway8.dczhiyun.com",
+    "test": "http://test.cddc56.com:40100"
+  },
+  "login_url": {
+    "dev": "http://test.cddc56.com:40102",
+    "pro": "https://a.daochen.com",
+    "test": "http://test.cddc56.com:40102"
+  },
+  "estimatePrice_url": {
+    "dev": "http://test.cddc56.com:46010",
+    "pro": "https://ygcost-api.daochen.com",
+    "test": "http://test.cddc56.com:46010"
+  },
+  "businessDataSync_url": {
+    "dev": "http://test.cddc56.com:46002",
+    "pro": "https://outdata-sync-api.daochen.com",
+    "test": "http://test.cddc56.com:46002"
+  },
+  "view_url": {
+    "dev": "http://test.cddc56.com:8888",
+    "pro": "https://fpv.daochen.com",
+    "test": "http://test.cddc56.com:8888"
+  },
+  "single_map_url":{
+    "dev": "http://test.cddc56.com:8098",
+    "pro": "https://rv-dczy.daochen.com",
+    "test": "http://test.cddc56.com:8098"
+  },
+  "auth": {
+    "clientId": "resource-admin",
+    "clientSecret": "1q2w3e*"
+  },
+  "useCrypto": false,
+  "cryptoType":1
+}

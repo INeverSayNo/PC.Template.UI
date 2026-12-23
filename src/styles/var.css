@@ -1,0 +1,56 @@
+/* 只在这里把色阶映射到界面用途，通用界面优先使用语义变量。 */
+:root {
+  color-scheme: light;
+  --dczy-color-structure: var(--dczy-a-700);
+  --dczy-color-primary: var(--dczy-b-500);
+  --dczy-color-primary-hover: var(--dczy-b-600);
+  --dczy-color-primary-active: var(--dczy-b-700);
+  --dczy-color-selected: var(--dczy-b-50);
+  --dczy-color-focus-ring: var(--dczy-b-100);
+  --dczy-color-surface: var(--dczy-n0);
+  --dczy-color-canvas: var(--dczy-n50);
+  --dczy-color-divider: var(--dczy-n200);
+  --dczy-color-border: var(--dczy-n300);
+  --dczy-color-disabled: var(--dczy-n400);
+  --dczy-color-disabled-bg: var(--dczy-n100);
+  --dczy-row-height: 52px;
+  --dczy-control-height: 32px;
+  --dczy-control-radius: var(--dczy-radius-sm);
+
+  /* 兼容模板已有布局变量 */
+  --left-menu-max-width: 224px;
+  --left-menu-min-width: 72px;
+  --left-menu-bg-color: var(--dczy-color-structure);
+  --left-menu-bg-light-color: var(--dczy-a-800);
+  --left-menu-bg-active-color: var(--dczy-color-selected);
+  --left-menu-text-color: var(--dczy-a-50);
+  --left-menu-text-active-color: var(--dczy-color-primary);
+  --left-menu-collapse-bg-active-color: var(--dczy-color-selected);
+  --layout-rail-width: 72px;
+  --logo-height: 60px;
+  --logo-title-text-color: var(--dczy-text-inverse);
+  --top-header-bg-color: var(--dczy-color-surface);
+  --top-header-text-color: var(--dczy-text-secondary);
+  --top-header-hover-color: var(--dczy-n100);
+  --layout-border-color: var(--dczy-color-divider);
+  --layout-shadow: var(--dczy-elev-1);
+  --top-tool-height: var(--logo-height);
+  --top-tool-p-x: 0;
+  --tags-view-height: 38px;
+  --app-content-padding: var(--dczy-space-8);
+  --app-content-bg-color: var(--dczy-color-canvas);
+  --app-footer-height: 50px;
+  --transition-time-02: 0.2s;
+  --theme-color: var(--dczy-color-primary);
+  --theme-success: var(--dczy-success);
+  --theme-warning: var(--dczy-warning);
+  --theme-danger: var(--dczy-error);
+  --theme-info: var(--dczy-info);
+}
+
+.dczy-density-compact {
+  --dczy-row-height: 48px;
+}
+.dczy-density-relaxed {
+  --dczy-row-height: 56px;
+}
