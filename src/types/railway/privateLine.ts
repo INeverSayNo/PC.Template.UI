@@ -20,7 +20,7 @@ export interface RailWayPrivatelLine {
   /** 专用线代码*/
   num: string;
   /** 取送车里程(米)*/
-  transferMileage: number;
+  transferMileage: number | string;
   /** 属性*/
   lineProperty: string;
   /** 类别*/
@@ -113,3 +113,10 @@ export type RailWayPrivatelLineCrudDto = Partial<
 > & {
   fileAttachIds?: string[];
 };
+
+export interface QueryPrivateLineParams {
+  page:number,
+  limit: number,
+  name: string,
+  stationName: string
+}

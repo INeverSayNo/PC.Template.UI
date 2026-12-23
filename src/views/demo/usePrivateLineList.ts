@@ -6,7 +6,7 @@ import type {
   PrivateLineStationType,
 } from "@/types/railway/privateLine";
 
-export default function usePrivateLineList() {
+const usePrivateLineList = () => {
   const privateLineName = ref("");
   const stationName = ref("");
 
@@ -62,4 +62,6 @@ export default function usePrivateLineList() {
     paginationState,
     loadData,
   };
-}
+};
+
+export default usePrivateLineList;

@@ -3,12 +3,13 @@ import { GATEWAY_URL, USE_CRY_PTO } from "@/request/config";
 import type { PagedResultDto, Rsp } from "@/request/types";
 import type {
   PrivateLineItem,
+  QueryPrivateLineParams,
   RailWayPrivatelLineCrudDto,
 } from "@/types/railway/privateLine";
 
 const Api = new BaseApi({ baseURL: GATEWAY_URL, crypto: USE_CRY_PTO });
 
-export async function GetPrivateLineList(params: any) {
+export async function GetPrivateLineList(params: Partial<QueryPrivateLineParams>) {
   return Api.post<Rsp<PagedResultDto<PrivateLineItem>>>(
     `api/resource/railway/private-page`,
     params,

@@ -119,7 +119,7 @@
         <template #header>
           <el-tooltip placement="bottom" effect="light">
             <template #content>
-              <div class="type-tooltip">
+              <div class="max-w-24rem line-height-[1.7]">
                 <p>A类：托运人和收货人只能是专用线名称栏所列单位。</p>
                 <p>B类：还可以是与车站和专用线单位签订共用协议的其他单位。</p>
                 <p>C类：开放式共用专用线，托运人、收货人不受前两类限制。</p>
@@ -141,6 +141,7 @@
   <PrivateLineEditForm
     v-model="showEdit"
     :private-line="editRow"
+    :station-id="editRow?.stationId"
   ></PrivateLineEditForm>
 </template>
 
@@ -261,9 +262,3 @@ onMounted(() => {
 });
 </script>
 
-<style scoped lang="less">
-.type-tooltip {
-  max-width: 24rem;
-  line-height: 1.7;
-}
-</style>

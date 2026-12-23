@@ -5,6 +5,7 @@
 
   useTheme()
   useTitle()
+  
 </script>
 
 <template>

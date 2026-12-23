@@ -6,7 +6,6 @@
     title="专用线信息维护"
     :destroy-on-close="true"
     :close-on-click-modal="false"
-    @opened="handleOpen"
     @close="close"
   >
     <el-form
@@ -134,9 +133,14 @@ import { FILE_URL } from "@/request/config";
 import { validatorNoHZZM } from "@/utils";
 import type { DUploadImageFile, StationAddressSelectItem } from "@dczy/tie-pc";
 import type { PrivateLineItem } from "@/types/railway/privateLine";
+import {
+  CreatePrivateLine,
+  UpdatePrivateLine,
+} from "@/api/railway/privateLine";
 
 export interface EditFormProps {
   privateLine: PrivateLineItem | null;
+  stationId?: string;
 }
 
 export interface EditFormEmits {
@@ -147,6 +151,7 @@ defineOptions({ name: "PrivateLineEditForm" });
 
 const props = withDefaults(defineProps<EditFormProps>(), {
   privateLine: null,
+  stationId: "",
 });
 
 const emit = defineEmits<EditFormEmits>();
@@ -183,8 +188,6 @@ const rules: FormRules = {
   num: [{ required: true, message: "请输入专用代码", trigger: "blur" }],
 };
 
-const handleOpen = async () => {};
-
 const handleStationChange = (payload: StationAddressSelectItem) => {
   stationIptId.value = payload.id;
 };
@@ -195,7 +198,18 @@ const handleSave = async () => {
     ElMessage.warning("请完整填写表单信息");
     return;
   }
-  ElMessage.success("测试保存");
+  const isEdit = Boolean(props.privateLine);
+  const fn = isEdit ? UpdatePrivateLine : CreatePrivateLine;
+  const [err, res] = await fn(
+    isEdit ? props.privateLine!.id : props.stationId,
+    editState,
+  );
+  if (err || !res) {
+    ElMessage.error(`${isEdit ? "修改" : "新增"}失败, 请重试`);
+    return;
+  }
+  ElMessage.success(`${isEdit ? "修改" : "新增"}成功`);
+
   showDetails.value = false;
 };
 

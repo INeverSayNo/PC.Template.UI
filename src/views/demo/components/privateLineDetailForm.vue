@@ -25,13 +25,13 @@
       }}</el-descriptions-item>
     </el-descriptions>
 
-    <DcGap class="section-title">普通货物办理</DcGap>
+    <DcGap class="mt-16px">普通货物办理</DcGap>
     <el-descriptions border :column="2">
       <el-descriptions-item label="发送品类" :span="2">
         <el-tag
           v-for="item in categories(detail?.sendCategory)"
           :key="item"
-          class="tag-item"
+          class="mr-6px"
           type="success"
         >
           {{ item }}
@@ -42,7 +42,7 @@
         <el-tag
           v-for="item in categories(detail?.arriveCategory)"
           :key="item"
-          class="tag-item"
+          class="mr-6px"
           type="success"
         >
           {{ item }}
@@ -57,13 +57,13 @@
       }}</el-descriptions-item>
     </el-descriptions>
 
-    <DcGap class="section-title">集装箱办理</DcGap>
+    <DcGap class="mt-16px">集装箱办理</DcGap>
     <el-descriptions border :column="2">
       <el-descriptions-item label="发送">
         <el-tag
           v-for="item in containerScopes(detail?.containerSendHS)"
           :key="item"
-          class="tag-item"
+          class="mr-6px"
           type="success"
         >
           {{ item }}
@@ -76,7 +76,7 @@
         <el-tag
           v-for="item in containerScopes(detail?.containerArriveHS)"
           :key="item"
-          class="tag-item"
+          class="mr-6px"
           type="success"
         >
           {{ item }}
@@ -90,7 +90,7 @@
       }}</el-descriptions-item>
     </el-descriptions>
 
-    <DcGap class="section-title">危险品办理</DcGap>
+    <DcGap class="mt-16px">危险品办理</DcGap>
     <el-descriptions border :column="3">
       <el-descriptions-item label="发送灌装">{{
         showValue(detail?.dangerSendFilling)
@@ -112,7 +112,7 @@
       }}</el-descriptions-item>
     </el-descriptions>
 
-    <DcGap class="section-title">起重能力</DcGap>
+    <DcGap class="mt-16px">起重能力</DcGap>
     <el-descriptions border :column="2">
       <el-descriptions-item label="最大">{{
         showValue(detail?.maxLiftingCapacity)
@@ -128,22 +128,28 @@
       }}</el-descriptions-item>
     </el-descriptions>
 
-    <DcGap class="section-title">附件信息</DcGap>
-    <div v-if="imageFiles.length" class="attachment-row">
-      <span class="attachment-label">图片附件：</span>
+    <DcGap class="mt-16px">附件信息</DcGap>
+    <div
+      v-if="imageFiles.length"
+      class="flex items-start mt-12px attachment-row"
+    >
+      <span class="flex-none line-height-32px">图片附件：</span>
       <el-image
         v-for="file in imageFiles"
         :key="file.id || file.filePath"
-        class="attachment-image"
+        class="w-100px h-100px mr-8px"
         :src="fileUrl(file.filePath)"
         :preview-src-list="previewImageUrls"
         fit="cover"
         preview-teleported
       />
     </div>
-    <div v-if="otherFiles.length" class="attachment-row">
-      <span class="attachment-label">其他附件：</span>
-      <div class="other-files">
+    <div
+      v-if="otherFiles.length"
+      class="flex items-start mt-12px attachment-row"
+    >
+      <span class="flex-none line-height-32px">其他附件：</span>
+      <div class="flex flex-col gap-8px">
         <DFileDownView
           v-for="file in otherFiles"
           :key="file.id || file.filePath"
@@ -210,13 +216,13 @@ const containerScopes = (value?: string) =>
 
 const showValue = (value: unknown) =>
   value === undefined || value === null || value === "" ? "-" : String(value);
-const showDistance = (value?: number) =>
+const showDistance = (value?: number | string) =>
   value === undefined || value === null ? "-" : `${value}米`;
 const yesNo = (value?: boolean) =>
   value === undefined ? "-" : value ? "是" : "否";
 
 const loadDetail = async (row: PrivateLineItem | null) => {
-  if(!row) return
+  if (!row) return;
   detail.value = { ...row };
   if (!row.id) return;
   loading.value = true;
@@ -229,43 +235,11 @@ const loadDetail = async (row: PrivateLineItem | null) => {
   detail.value = { ...row, ...result.data };
 };
 
-watch(
-  () => props.privateLineDetail,
-  loadDetail,
-  { immediate: true },
-);
+watch(() => props.privateLineDetail, loadDetail, { immediate: true });
 </script>
 
 <style scoped lang="less">
-.section-title {
-  margin-top: 16px;
-}
-
-.tag-item {
-  margin-right: 6px;
-}
-
 .attachment-row {
-  display: flex;
   gap: var(--dczy-space-4);
-  align-items: flex-start;
-  margin-top: 12px;
-}
-
-.attachment-label {
-  flex: none;
-  line-height: 32px;
-}
-
-.attachment-image {
-  width: 100px;
-  height: 100px;
-  margin-right: 8px;
-}
-
-.other-files {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 </style>
